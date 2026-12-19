@@ -57,21 +57,22 @@ Then select **Ollama (Local)** in Settings.
 
 ## Deploy as a website (free)
 
-### Hugging Face Spaces (recommended, full app)
-This repo includes a `Dockerfile` that builds the frontend and serves it with the FastAPI backend.
+### Vercel (free, no Docker)
+1. Go to https://vercel.com/new and import `aashi1710/preflight`
+2. Vercel will use `vercel.json` (builds `frontend/`, outputs `frontend/dist`)
+3. Deploy — you get a public URL
 
-1. Create a new Space on Hugging Face: **SDK = Docker**
-2. Push this repo to the Space (or connect the GitHub repo)
-3. The app will start on port `7860`
+### Netlify (free, no Docker)
+1. Go to https://app.netlify.com/start and import `aashi1710/preflight`
+2. Netlify will use `netlify.toml` (base: `frontend`, publish: `dist`)
+3. Deploy
 
-Because Preflight uses **BYOK**, users paste their own provider key in Settings (stored in their browser for the demo). No server-side LLM key is required.
+> **Note (static deploy):** On Vercel/Netlify the app runs as a static frontend and calls provider APIs directly from the browser using your BYOK key. Some providers may block browser CORS requests; Groq/OpenRouter/Gemini/Ollama (local) are the smoothest for browser-only mode. For full backend/proxy mode, use Docker or run locally.
 
-### Docker (local / VPS)
-```bash
-docker build -t preflight .
-docker run -p 7860:7860 preflight
-```
-Open http://localhost:7860
+### Docker / Hugging Face Spaces (free CPU basic)
+This repo also includes a `Dockerfile` (single-service: FastAPI serves built frontend).
+- Hugging Face Spaces: create a Space with **SDK = Docker** (CPU Basic is free) and import this repo.
+- Local: `docker build -t preflight . && docker run -p 7860:7860 preflight`
 
 ## BYOK notes
 - Keys are entered in the UI and stored in browser localStorage for the demo.
