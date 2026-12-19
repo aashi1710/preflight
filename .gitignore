@@ -23,3 +23,6 @@ Thumbs.db
 backend/data/preflight.db
 backend/.env
 frontend/.env
+
+frontend/package-lock.json
+backend/static/

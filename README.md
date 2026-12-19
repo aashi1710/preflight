@@ -1,36 +1,37 @@
+---
+title: Preflight
+emoji: ⚡
+colorFrom: gray
+colorTo: indigo
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
 # Preflight
 
 **Build, play, test, and safety-check LLM agents before you ship.**
 
-Preflight is a free, self-hostable playground where you can create an agent workflow, chat with it in real time, and run automated quality + safety evaluations on the exact same workflow.
+Preflight is a free, local-first / BYOK workspace where you can create an agent workflow, play with it in real time, run quality + safety evaluations, and see the full flow (input → policy → model → output → checks → verdict) at a glance.
 
 ## Why
-Most LLM eval tools are either CLI-first or heavy platforms. Preflight focuses on a simple loop:
+Most GenAI eval tools are either CLI-first or heavy platforms. Preflight focuses on a simple loop:
 
-1. **Build** an agent workflow (prompt, model, tools, rules)
-2. **Play** with it in a live sandbox (see tool calls and traces)
+1. **Build** an agent workflow (prompt, model, rules)
+2. **Play** with it in Studio (live chat)
 3. **Test** quality + safety before shipping
-4. **Gate** regressions with a CI-friendly config
+4. **See the flow** and fix what’s missing/failing
 
-## Key features (MVP)
+## Key features
 - **BYOK model providers**: OpenAI, Anthropic, Google Gemini, Groq, OpenRouter, Mistral, Ollama (local), and any OpenAI-compatible endpoint
-- **Model dropdowns**: pick a provider, paste a key, fetch available models, and run
-- **Playground**: chat with your agent and inspect step-by-step traces (tool calls, args, results)
-- **Workflow builder**: define system prompt, model, tools, and safety rules
-- **Eval & safety checks**: deterministic scorers + LLM-judge scorers + prompt-injection/PII test pack
-- **Regression compare**: compare two runs and catch failures before shipping
-- **100% free to run**: self-host with Docker + Ollama, or use your own free-tier API keys
+- **Model dropdowns**: pick provider → paste key → fetch models → test connection
+- **Studio**: live chat/playground for your agent workflow
+- **Flow Map**: visual pipeline showing current state and scope of improvement
+- **Evaluations**: rule-based test cases (MVP) with pass/fail results
+- **Safety checks**: built-in prompt-injection / jailbreak / leak / unsafe-output pack
+- **Free to run**: BYOK web app or local Docker/Ollama
 
-## Project structure
-```text
-preflight/
-  backend/    # FastAPI API, provider adapters, runner, eval engine
-  frontend/   # React (Vite) playground UI
-  preflight.yaml
-  docker-compose.yml
-```
-
-## Quick start (local)
+## Run locally
 ### 1) Backend
 ```bash
 cd backend
@@ -46,24 +47,57 @@ cd frontend
 npm install
 npm run dev
 ```
-
 Open http://localhost:5173
 
-## BYOK (Bring Your Own Key)
-- Select a provider in **Settings**
-- Paste your API key (stored locally in your browser for the web demo)
-- Fetch models and pick one from the dropdown
-- Test connection and start playing
+### 3) Optional: local model (free)
+```bash
+ollama pull llama3.1:8b
+```
+Then select **Ollama (Local)** in Settings.
 
-> The Preflight app is free/self-hosted. API usage is billed to the key you provide (if the provider is paid).
+## Deploy as a website (free)
+
+### Hugging Face Spaces (recommended, full app)
+This repo includes a `Dockerfile` that builds the frontend and serves it with the FastAPI backend.
+
+1. Create a new Space on Hugging Face: **SDK = Docker**
+2. Push this repo to the Space (or connect the GitHub repo)
+3. The app will start on port `7860`
+
+Because Preflight uses **BYOK**, users paste their own provider key in Settings (stored in their browser for the demo). No server-side LLM key is required.
+
+### Docker (local / VPS)
+```bash
+docker build -t preflight .
+docker run -p 7860:7860 preflight
+```
+Open http://localhost:7860
+
+## BYOK notes
+- Keys are entered in the UI and stored in browser localStorage for the demo.
+- The app is free/self-hosted; model usage is billed to the key you provide (if the provider is paid).
+- For fully free usage, use Ollama locally or a provider free tier.
+
+## Project structure
+```text
+preflight/
+  backend/      # FastAPI API + provider adapters
+  frontend/     # React (Vite) UI
+  Dockerfile    # single-service deploy (HF Spaces / Docker)
+  docker-compose.yml
+  preflight.yaml
+```
 
 ## Roadmap
-- [x] Project scaffold
-- [ ] Provider adapters + model fetch/test
-- [ ] Workflow builder + play sandbox
-- [ ] Eval engine + safety pack
-- [ ] Run comparison + CI gate
-- [ ] Docker one-command setup
+- [x] Project scaffold + GitHub repo
+- [x] BYOK provider adapters + model fetch/test
+- [x] Studio (live play) + Settings
+- [x] Flow Map (visual pipeline/state)
+- [x] Evaluations + Safety scan (MVP)
+- [x] Docker/HF Spaces deploy config
+- [ ] Tool-using agent builder + real tool traces
+- [ ] Save chats as test cases + run comparison
+- [ ] CI gate / exportable reports
 
 ## License
 MIT

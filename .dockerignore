@@ -1,0 +1,16 @@
+.git
+.gitignore
+__pycache__
+*.pyc
+.venv
+venv
+node_modules
+frontend/node_modules
+frontend/dist
+backend/__pycache__
+backend/.env
+*.db
+*.sqlite3
+.env
+.DS_Store
+Thumbs.db
